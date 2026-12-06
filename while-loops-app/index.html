@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Python while Loops: Sentinels, PEMDAS, Loop-and-a-Half</title>
+<style>
+  :root { --bg:#f5f7fb; --card:#fff; --ink:#1b2430; --accent:#6b3fa0; --ok:#1b7a3a; --bad:#b3261e; --code:#101828; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: system-ui, Segoe UI, Arial, sans-serif; background:var(--bg); color:var(--ink); line-height:1.5; }
+  header { background:var(--accent); color:#fff; padding:14px 20px; }
+  header h1 { margin:0; font-size:1.4rem; }
+  .layout { display:flex; flex-wrap:wrap; gap:16px; padding:16px; max-width:1100px; margin:auto; }
+  nav { flex:1 1 220px; }
+  main { flex:3 1 480px; }
+  nav button { display:block; width:100%; text-align:left; margin-bottom:6px; padding:10px; border:2px solid #d3c9e3; background:var(--card); border-radius:8px; font-size:1rem; cursor:pointer; color:var(--ink); }
+  nav button[aria-current="true"] { border-color:var(--accent); background:#f1eafb; font-weight:600; }
+  .card { background:var(--card); border-radius:10px; padding:16px; margin-bottom:16px; box-shadow:0 1px 3px rgba(0,0,0,.12); }
+  h2 { margin-top:0; } h3 { margin:0 0 8px; }
+  pre { background:var(--code); color:#e6edf3; padding:12px; border-radius:8px; overflow:auto; font-size:1rem; margin:8px 0; }
+  .out { background:#fff8dc; color:#222; border:1px solid #e0d28a; min-height:2em; }
+  button.act { background:var(--accent); color:#fff; border:0; padding:8px 14px; border-radius:6px; font-size:1rem; cursor:pointer; margin:4px 4px 4px 0; }
+  button.alt { background:#ece8f5; color:var(--ink); border:1px solid #c4b9d8; }
+  button:disabled { opacity:.5; cursor:not-allowed; }
+  button:focus-visible, input:focus-visible { outline:3px solid #f5a623; outline-offset:2px; }
+  input[type=text], input[type=number] { font-size:1rem; padding:6px; border:2px solid #a89ac0; border-radius:6px; font-family:monospace; }
+  .fb { margin-top:8px; font-weight:600; min-height:1.4em; }
+  .ok { color:var(--ok); } .bad { color:var(--bad); }
+  .hint { background:#f5efff; border-left:4px solid var(--accent); padding:8px; margin-top:8px; display:none; }
+  .bar { background:#e4ddf0; border-radius:8px; height:14px; overflow:hidden; }
+  .bar > div { background:var(--ok); height:100%; width:0; transition:width .3s; }
+  .vars { font-family:monospace; font-size:1.1rem; background:#f0ecf9; padding:8px; border-radius:6px; min-height:2.2em; }
+  .hl { background:#7a5d00; }
+  label { font-weight:600; }
+  body.big { font-size:1.25rem; }
+  h4 { margin:12px 0 4px; }
+  .ladder { background:#f5efff; border-left:4px solid var(--accent); padding:8px 8px 8px 32px; margin:8px 0; }
+  .warn { background:#fff1f0; border:2px solid var(--bad); color:var(--bad); padding:8px; border-radius:6px; font-weight:600; margin:8px 0; }
+  .vgrid { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:12px; }
+  pre .ln { display:block; white-space:pre; }
+  pre .ln.hl { background:#7a5d00; color:#fff; font-weight:700; }
+  .flow { list-style:none; margin:0; padding:0; text-align:center; }
+  .fnode { border:2px solid #9a8cb5; border-radius:8px; padding:8px; background:#fff; }
+  .fnode.diamond { border-radius:28px; border-style:dashed; background:#f8f3ff; }
+  .fnode.back { border-style:dotted; color:#555; }
+  .fnode small { display:block; font-weight:400; font-size:.8em; color:#444; }
+  .fnode.on { background:#ffe58f; border-color:#7a5d00; border-width:4px; font-weight:700; }
+  .arrow { font-size:1.2rem; line-height:1.1; color:#555; }
+  .boxes { display:flex; flex-wrap:wrap; gap:12px; margin-bottom:8px; }
+  .vb { min-width:110px; border:3px solid #6b3fa0; border-radius:10px; background:#fff; text-align:center; padding:6px 10px; }
+  .vb .vn { display:block; font-family:monospace; font-weight:700; }
+  .vb .vv { display:block; font-family:monospace; font-size:1.8rem; min-height:2.2rem; }
+  .vb .tag { display:block; font-size:.8rem; font-weight:700; }
+  .vb.chg { background:#ffe58f; border-color:#7a5d00; }
+  .prompt { background:#fff8dc; border:2px solid #7a5d00; border-radius:8px; padding:8px; margin:8px 0; }
+  .tw { max-height:260px; overflow:auto; border:1px solid #c4b9d8; border-radius:6px; }
+  table { border-collapse:collapse; width:100%; font-family:monospace; }
+  th, td { border:1px solid #c4b9d8; padding:4px 8px; text-align:center; }
+  th { background:#ece8f5; position:sticky; top:0; }
+  tr.now td { background:#fff8dc; font-weight:700; }
+  td.chg { background:#ffe58f; font-weight:700; }
+  .row { display:flex; gap:12px; flex-wrap:wrap; align-items:center; }
+</style>
+</head>
+<body>
+<header><h1>Python <code>while</code> Loops: Sentinels, PEMDAS, and the Loop-and-a-Half</h1></header>
+<div class="layout">
+  <nav aria-label="Levels">
+    <div class="card"><strong>Progress</strong>
+      <div class="bar" role="progressbar" id="pbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div></div></div>
+      <div id="ptext">0 of 0 levels complete</div>
+      <button class="act alt" id="reset">Reset progress</button>
+      <label><input type="checkbox" id="big"> Bigger text</label></div>
+    <div id="menu"></div>
+  </nav>
+  <main id="main" tabindex="-1"></main>
+</div>
+
+<script>
+const LEVELS = [
+ { id:"w1", title:"1. while basics", viz:"counter",
+   text:"A <code>while</code> loop repeats <strong>as long as</strong> its condition is True. You must change something inside the loop so the condition eventually becomes False. If you do not, the loop runs forever (an <em>infinite loop</em>).",
+   code:"count = 1\nwhile count <= 5:\n    print(count)\n    count = count + 1",
+   quiz:{ q:"What does this print?", code:"n = 3\nwhile n > 0:\n    print(n)\n    n = n - 1", opts:["1 2 3","3 2 1","3 2 1 0","Nothing"], ans:1, why:"n starts at 3 and goes down. When n reaches 0, 0 > 0 is False, so it stops." },
+   fill:{ q:"Stop the infinite loop. Fill in the update.", code:"i = 0\nwhile i < 5:\n    print(i)\n    i = ___", ans:["i + 1","i+1"], why:"Without i = i + 1, i stays 0 and the condition is always True." },
+   hint:"The loop variable has to change each pass. Add 1 to i." },
+ { id:"w2", title:"2. Counting and accumulating", viz:"accum",
+   text:"Like <code>for</code> loops, <code>while</code> loops can keep a running total. You create the counter and the total <em>before</em> the loop and update both inside it.",
+   code:"i = 1\ntotal = 0\nwhile i <= 4:\n    total = total + i\n    i = i + 1\nprint(total)   # 10",
+   quiz:{ q:"What is printed?", code:"i = 2\ntotal = 0\nwhile i < 6:\n    total += i\n    i += 2\nprint(total)", opts:["6","8","12","20"], ans:0, why:"i is 2 then 4, then 6 stops the loop. 2 + 4 = 6." },
+   fill:{ q:"Multiply: start at 1 and double each pass while value is under 100.", code:"value = 1\nwhile value < 100:\n    value = value * ___", ans:["2"], why:"1, 2, 4, 8, 16, 32, 64, 128. Then 128 < 100 is False." },
+   hint:"Doubling means multiplying by 2." },
+ { id:"s1", title:"3. Sentinel loops", viz:"sentinel",
+   text:"A <strong>sentinel</strong> is a special value that means \"stop\". The loop does not know how many inputs are coming, so it keeps reading until it sees the sentinel, such as <code>-1</code> or <code>\"quit\"</code>. The sentinel itself is <em>not</em> data. Do not add it to the total.<br>This is the <strong>priming read</strong> style: read once before the loop, then again at the bottom.",
+   code:"total = 0\ncount = 0\nnum = int(input(\"Enter a score (-1 to stop): \"))\nwhile num != -1:\n    total = total + num\n    count = count + 1\n    num = int(input(\"Enter a score (-1 to stop): \"))\nprint(\"Average:\", total / count)",
+   quiz:{ q:"The user enters 10, 20, 30, -1. What is total at the end?", code:"total = 0\nnum = int(input())\nwhile num != -1:\n    total += num\n    num = int(input())", opts:["59","60","61","30"], ans:1, why:"10 + 20 + 30 = 60. The -1 ends the loop before it is added." },
+   fill:{ q:"Read the next value at the bottom of the loop.", code:"num = int(input())\nwhile num != -1:\n    print(num)\n    ___", ans:["num = int(input())","num=int(input())"], why:"Without a new read, num never changes and the loop runs forever." },
+   hint:"Copy the same input line you used before the loop." },
+ { id:"p1", title:"4. PEMDAS in Python", viz:"calc",
+   text:"Python follows PEMDAS: <strong>P</strong>arentheses, <strong>E</strong>xponents (<code>**</code>), <strong>M</strong>ultiplication and <strong>D</strong>ivision (<code>* / // %</code>, left to right), then <strong>A</strong>ddition and <strong>S</strong>ubtraction (left to right). This matters in loops: <code>total = total + x * 2</code> multiplies first, and <code>total = (total + x) * 2</code> does not.",
+   code:"print(2 + 3 * 4)      # 14\nprint((2 + 3) * 4)    # 20\nprint(2 ** 3 * 2)     # 16\nprint(10 - 4 - 3)     # 3 (left to right)\nprint(17 % 5 + 1)     # 3",
+   quiz:{ q:"What is the value of x?", code:"x = 0\nfor n in range(1, 4):\n    x = x + n * 2\nprint(x)", opts:["12","18","6","9"], ans:0, why:"n * 2 happens first each time: 2 + 4 + 6 = 12." },
+   fill:{ q:"Add parentheses so the sum 3 + 4 is doubled. The result should be 14.", code:"total = ___ * 2", ans:["(3 + 4)","(3+4)"], why:"Parentheses go first, so 7 * 2 = 14." },
+   hint:"Wrap 3 + 4 in parentheses, including the parentheses in your answer." },
+ { id:"p2", title:"5. PEMDAS inside loops", viz:"pemloop",
+   text:"Loop conditions and updates are expressions too. Python evaluates the math first, then compares. In <code>while x * 2 + 1 &lt; 20</code>, the multiplication and addition happen before the <code>&lt;</code>.",
+   code:"x = 1\nwhile x * 2 + 1 < 20:\n    x = x + 3\nprint(x)",
+   quiz:{ q:"What is printed?", code:"x = 1\nwhile x * 2 + 1 < 20:\n    x = x + 3\nprint(x)", opts:["10","13","7","16"], ans:0, why:"x = 1, 4, 7 pass (7 * 2 + 1 = 15). Then x becomes 10, and 10 * 2 + 1 = 21 is not < 20, so the loop stops with x = 10." },
+   fill:{ q:"Write an average of a and b. Use parentheses.", code:"avg = ___ / 2", ans:["(a + b)","(a+b)"], why:"Without parentheses, only b is divided by 2." },
+   hint:"Add first, then divide." },
+ { id:"h1", title:"6. Loop and a half", viz:"half",
+   text:"The priming read repeats the same <code>input()</code> line twice. The <strong>loop and a half</strong> pattern reads it once. Use <code>while True:</code> and <code>break</code> as soon as you see the sentinel. The loop \"runs a half\" because it exits in the middle.",
+   code:"total = 0\nwhile True:\n    num = int(input(\"Enter a score (-1 to stop): \"))\n    if num == -1:\n        break\n    total = total + num\nprint(\"Total:\", total)",
+   quiz:{ q:"Inputs are 5, 7, -1. What is printed?", code:"total = 0\nwhile True:\n    num = int(input())\n    if num == -1:\n        break\n    total += num\nprint(total)", opts:["11","12","13","Nothing: infinite loop"], ans:1, why:"5 + 7 = 12. At -1, break leaves the loop before it is added." },
+   fill:{ q:"Exit the loop when the user types quit.", code:"while True:\n    word = input()\n    if word == \"quit\":\n        ___\n    print(word)", ans:["break"], why:"break leaves the loop immediately." },
+   hint:"The keyword that leaves a loop is one word." },
+ { id:"c1", title:"7. Challenge", viz:null,
+   text:"Put it all together. Compare the two styles: the priming read has the input in two places, and the loop-and-a-half has it in one place plus a <code>break</code>. Both are correct. Use whichever reads more clearly.",
+   code:"total = 0\ncount = 0\nwhile True:\n    n = int(input())\n    if n < 0:\n        break\n    total += n\n    count += 1\nif count > 0:\n    print((total + 0) / count)",
+   quiz:{ q:"Inputs: 4, 6, 8, -5. What is printed?", code:"total = 0\ncount = 0\nwhile True:\n    n = int(input())\n    if n < 0:\n        break\n    total += n\n    count += 1\nprint(total / count)", opts:["4.5","6.0","5.0","18"], ans:1, why:"4 + 6 + 8 = 18 and count is 3, so 18 / 3 = 6.0." },
+   fill:{ q:"Safe average. Only divide if count is not zero.", code:"if count ___ 0:\n    print(total / count)", ans:[">","!="], why:"Checking count first avoids a divide-by-zero crash." },
+   hint:"If the user types the sentinel right away, count stays 0." }
+];
+
+const KEY = "whileLoopsProgress";
+let done = {};
+try { done = JSON.parse(localStorage.getItem(KEY) || "{}"); } catch(e) { done = {}; }
+let current = 0;
+const state = {};
+const $ = s => document.querySelector(s);
+const esc = s => s.replace(/&/g,"&amp;").replace(/</g,"&lt;");
+
+function save(){ try { localStorage.setItem(KEY, JSON.stringify(done)); } catch(e) {} }
+function renderMenu(){
+  $("#menu").innerHTML = LEVELS.map((l,i)=>`<button data-i="${i}" ${i===current?'aria-current="true"':''}>${done[l.id]?"\u2705 ":""}${l.title}</button>`).join("");
+  document.querySelectorAll("#menu button").forEach(b=>b.onclick=()=>{current=+b.dataset.i;render();$("#main").focus();});
+  const n = Object.keys(done).length, pct = Math.round(100*n/LEVELS.length);
+  $("#pbar div").style.width = pct+"%"; $("#pbar").setAttribute("aria-valuenow",pct);
+  $("#ptext").textContent = `${n} of ${LEVELS.length} levels complete`;
+}
+function mark(id, part){
+  state[id][part]=true;
+  if(state[id].quiz && state[id].fill){ done[id]=true; save(); renderMenu(); }
+}
+
+function render(){
+  const L = LEVELS[current];
+  if(!state[L.id]) state[L.id] = done[L.id] ? {quiz:true, fill:true} : {};
+  $("#main").innerHTML = `
+  <div class="card"><h2>${L.title}</h2><p>${L.text}</p><pre>${esc(L.code)}</pre></div>
+  ${L.viz ? vizCard(L.viz) : ""}
+  <div class="card"><h3>Predict the output</h3><p>${L.quiz.q}</p><pre>${esc(L.quiz.code)}</pre>
+    <div id="opts">${L.quiz.opts.map((o,i)=>`<button class="act alt" data-i="${i}">${esc(o)}</button>`).join("")}</div>
+    <div class="fb" id="qfb" aria-live="polite"></div></div>
+  <div class="card"><h3>Fill in the code</h3><p>${L.fill.q}</p><pre>${esc(L.fill.code)}</pre>
+    <label for="ans">Your answer for ___</label> <input type="text" id="ans" autocomplete="off" size="26">
+    <button class="act" id="chk">Check</button> <button class="act alt" id="hbtn">Hint</button>
+    <div class="fb" id="ffb" aria-live="polite"></div><div class="hint" id="hint">${L.hint}</div></div>
+  <button class="act alt" id="prev" ${current===0?"disabled":""}>Previous</button>
+  <button class="act" id="next" ${current===LEVELS.length-1?"disabled":""}>Next level</button>`;
+  document.querySelectorAll("#opts button").forEach(b=>b.onclick=()=>{
+    const ok = +b.dataset.i===L.quiz.ans;
+    $("#qfb").className="fb "+(ok?"ok":"bad");
+    $("#qfb").textContent = ok ? "Correct! "+L.quiz.why : "Not quite. Trace the loop one pass at a time and try again.";
+    if(ok) mark(L.id,"quiz");
+  });
+  const check=()=>{
+    const v=$("#ans").value.trim(), ok=L.fill.ans.includes(v);
+    $("#ffb").className="fb "+(ok?"ok":"bad");
+    $("#ffb").textContent = ok ? "Great work! "+L.fill.why : "Not yet. Click Hint if you are stuck.";
+    if(ok) mark(L.id,"fill");
+  };
+  $("#chk").onclick=check;
+  $("#ans").onkeydown=e=>{ if(e.key==="Enter") check(); };
+  $("#hbtn").onclick=()=>{ $("#hint").style.display="block"; };
+  $("#prev").onclick=()=>{current--;render();$("#main").focus();};
+  $("#next").onclick=()=>{current++;render();$("#main").focus();};
+  if(L.viz) setupViz(L.viz);
+  renderMenu();
+}
+
+// ---------- Visualizers ----------
+const PEMDAS_LADDER = `<ol class="ladder" aria-label="Order of operations, first to last">
+  <li><b>P</b>arentheses <code>( )</code></li>
+  <li><b>E</b>xponents <code>**</code></li>
+  <li><b>M</b>ultiply / <b>D</b>ivide <code>* / // %</code> (left to right)</li>
+  <li><b>A</b>dd / <b>S</b>ubtract <code>+ -</code> (left to right)</li></ol>`;
+
+const NUM = (id,val,label) => `<label for="${id}">${label}</label> <input type="number" id="${id}" value="${val}" style="width:4.5em">`;
+const INPUTS = {
+  counter: NUM("v1",1,"start i at")+NUM("v2",5,"keep going while i &lt;=")+NUM("v3",1,"add each pass"),
+  accum:   NUM("v1",4,"add 1 up to (1 to 10)"),
+  pemloop: NUM("v1",1,"start x at")+NUM("v2",20,"limit")+NUM("v3",3,"add each pass"),
+  sentinel:`<label for="v1">Numbers typed (comma separated)</label> <input type="text" id="v1" value="10, 20, 30, -1" size="22">
+            <label for="v2">Sentinel</label> <input type="text" id="v2" value="-1" size="5">`
+};
+INPUTS.half = INPUTS.sentinel;
+
+function vizCard(kind){
+  if(kind==="calc") return `<div class="card"><h3>PEMDAS calculator</h3>
+    ${PEMDAS_LADDER}
+    <p>Type an expression (numbers, <code>+ - * / % ** ( )</code>) and see the result Python gives.</p>
+    <label for="expr">Expression</label> <input type="text" id="expr" value="2 + 3 * 4" size="24">
+    <button class="act" id="evalbtn">Evaluate</button>
+    <div class="vars" id="evalout" aria-live="polite"></div></div>`;
+  return `<div class="card"><h3>Loop visualizer and tracing table</h3>
+    <p>Change the numbers, then press <strong>Step</strong>. Watch the code line, the flowchart, the variable boxes and the table change together.</p>
+    <div class="row">${INPUTS[kind]}</div>
+    <div class="warn" id="vwarn" hidden></div>
+    <div class="vgrid">
+      <div><h4>Code</h4><pre id="vcode"></pre></div>
+      <div><h4>Flowchart</h4><ol class="flow" id="vflow"></ol></div>
+    </div>
+    <h4>Variables (now)</h4><div class="boxes" id="vboxes"></div>
+    <div class="vars" id="vvars" aria-live="polite"></div>
+    <div class="prompt" id="vprompt" hidden></div>
+    <div class="row">
+      <button class="act alt" id="vback">Back</button>
+      <button class="act" id="vstep">Step</button>
+      <button class="act alt" id="vplay">Play</button>
+      <button class="act alt" id="vreset">Restart</button>
+      <label><input type="checkbox" id="vpredict"> Quiz me before each True/False check</label>
+    </div>
+    <h4>Tracing table</h4><div class="tw"><table id="vtable"></table></div>
+    <h4>Output so far</h4><pre class="out" id="vout" aria-label="Output"></pre></div>`;
+}
+
+let vizTimer = null;
+const MAX_PASSES = 20;
+
+// Records one row of the tracing table per step; vars holds the values after that step.
+function Tracer(names){
+  const cur = {}, steps = [];
+  return { steps, push(line, node, changes, extra){
+    Object.assign(cur, changes);
+    steps.push(Object.assign({ line, node, vars:Object.assign({}, cur), changes:Object.keys(changes) }, extra));
+  }};
+}
+const loopFlow = (init, test, body, exit) => [
+  {id:"init", kind:"box", text:init},
+  {id:"cond", kind:"diamond", text:test+" ?", sub:"True: do the body.  False: leave the loop."},
+  {id:"body", kind:"box", text:body},
+  {id:"back", kind:"back", text:"\u21A9 Go back up and test again"},
+  {id:"exit", kind:"box", text:exit}
+];
+const clamp = (v,lo,hi) => Math.max(lo, Math.min(hi, Number.isFinite(v)?v:lo));
+const parseInputs = () => $("#v1").value.split(",").map(x=>x.trim()).filter(x=>x!=="");
+
+const BUILDERS = {
+  counter(){
+    const a=+$("#v1").value||0, lim=+$("#v2").value||0, inc=+$("#v3").value||0;
+    const t = Tracer(["i"]); let warn = "";
+    t.push(0,"init",{i:a},{note:`Set i to ${a}.`});
+    let i=a, passes=0;
+    for(;;){
+      const c = i<=lim;
+      t.push(1,"cond",{},{kind:"cond",q:`${i} <= ${lim}`,answer:c,cond:`${i} <= ${lim}`,note:`Is ${i} <= ${lim}? ${c?"True, so run the body.":"False, so leave the loop."}`});
+      if(!c){ t.push(null,"exit",{},{note:"The loop is finished."}); break; }
+      if(passes>=MAX_PASSES){ warn="Infinite loop! i never gets past the limit, so the test is always True. The trace stops after "+MAX_PASSES+" passes."; t.push(null,"exit",{},{note:"Stopped. This loop would never end."}); break; }
+      t.push(2,"body",{},{out:String(i),note:`Print ${i}.`});
+      const old=i; i+=inc; passes++;
+      t.push(3,"body",{i},{note:`i = ${old} + ${inc} = ${i}. Go back up and test again.`});
+    }
+    return { warn, vars:["i"], steps:t.steps,
+      code:[`i = ${a}`,`while i <= ${lim}:`,`    print(i)`,`    i = i + ${inc}`],
+      flow:loopFlow(`i = ${a}`,`i <= ${lim}`,`print(i), then i = i + ${inc}`,"Loop is finished") };
+  },
+  accum(){
+    const n = clamp(Math.round(+$("#v1").value),1,10);
+    const t = Tracer(["i","total"]);
+    t.push(0,"init",{i:1},{note:"Set i to 1."});
+    t.push(1,"init",{total:0},{note:"Set total to 0 before the loop."});
+    let i=1, total=0;
+    for(;;){
+      const c = i<=n;
+      t.push(2,"cond",{},{kind:"cond",q:`${i} <= ${n}`,answer:c,cond:`${i} <= ${n}`,note:`Is ${i} <= ${n}? ${c?"True, so run the body.":"False, so leave the loop."}`});
+      if(!c) break;
+      const old=total; total+=i;
+      t.push(3,"body",{total},{note:`total = ${old} + ${i} = ${total}.`});
+      i++;
+      t.push(4,"body",{i},{note:`i = ${i-1} + 1 = ${i}. Go back up and test again.`});
+    }
+    t.push(5,"exit",{},{out:String(total),note:`Print total, which is ${total}.`});
+    return { vars:["i","total"], steps:t.steps,
+      code:["i = 1","total = 0",`while i <= ${n}:`,"    total = total + i","    i = i + 1","print(total)"],
+      flow:loopFlow("i = 1 and total = 0",`i <= ${n}`,"total = total + i, then i = i + 1","print(total)") };
+  },
+  sentinel(){
+    const S=$("#v2").value.trim(), q=parseInputs();
+    const t = Tracer(["num","total","count"]); let k=0, total=0, count=0;
+    t.push(0,"init",{total:0},{note:"Set total to 0."});
+    t.push(1,"init",{count:0},{note:"Set count to 0."});
+    const read = line => {
+      if(k>=q.length){ t.push(line,"body",{},{note:"No more numbers were typed. The program would wait forever because the sentinel never came."}); return false; }
+      const v=q[k++]; t.push(line,line===2?"init":"body",{num:v},{note:`The user types ${v}. num = ${v}.`}); return true;
+    };
+    let alive = read(2);
+    while(alive){
+      const num = t.steps[t.steps.length-1].vars.num, c = num!==S;
+      t.push(3,"cond",{},{kind:"cond",q:`${num} != ${S}`,answer:c,cond:`${num} != ${S}`,note:`Is ${num} != ${S}? ${c?"True, it is not the sentinel, so run the body.":"False, it IS the sentinel, so stop."}`});
+      if(!c){ t.push(7,"exit",{},{out:`Total: ${total}`,note:`Print total, which is ${total}. The sentinel was not added.`}); break; }
+      const n=+num; if(!isNaN(n)) total+=n;
+      t.push(4,"body",{total},{note:`total = ${total}.`});
+      count++; t.push(5,"body",{count},{note:`count = ${count}.`});
+      alive = read(6);
+    }
+    return { vars:["num","total","count"], steps:t.steps,
+      code:["total = 0","count = 0","num = input()",`while num != ${S}:`,"    total = total + num","    count = count + 1","    num = input()","print(total)"],
+      flow:[
+        {id:"init",kind:"box",text:"total = 0, count = 0, then read the first num"},
+        {id:"cond",kind:"diamond",text:`num != ${S} ?`,sub:"True: do the body.  False: it is the sentinel, stop."},
+        {id:"body",kind:"box",text:"add to total, add 1 to count, read the next num"},
+        {id:"back",kind:"back",text:"\u21A9 Go back up and test again"},
+        {id:"exit",kind:"box",text:"print(total)"}] };
+  },
+  half(){
+    const S=$("#v2").value.trim(), q=parseInputs();
+    const t = Tracer(["num","total","count"]); let k=0, total=0, count=0;
+    t.push(0,"init",{total:0},{note:"Set total to 0."});
+    t.push(1,"init",{count:0},{note:"Set count to 0."});
+    for(;;){
+      t.push(2,"loop",{},{note:"while True: always True, so we enter the loop."});
+      if(k>=q.length){ t.push(3,"read",{},{note:"No more numbers were typed. With no sentinel the loop would never end."}); break; }
+      const v=q[k++]; t.push(3,"read",{num:v},{note:`The user types ${v}. num = ${v}.`});
+      const c = v===S;
+      t.push(4,"cond",{},{kind:"cond",q:`${v} == ${S}`,answer:c,cond:`${v} == ${S}`,note:`Is ${v} == ${S}? ${c?"True, it is the sentinel.":"False, keep going."}`});
+      if(c){ t.push(5,"exit",{},{note:"break leaves the loop right away."}); t.push(8,"exit",{},{out:`Total: ${total}`,note:`Print total, which is ${total}. The sentinel was not added.`}); break; }
+      const n=+v; if(!isNaN(n)) total+=n;
+      t.push(6,"add",{total},{note:`total = ${total}.`});
+      count++; t.push(7,"add",{count},{note:`count = ${count}. Go back to the top of the loop.`});
+    }
+    return { vars:["num","total","count"], steps:t.steps,
+      code:["total = 0","count = 0","while True:","    num = input()",`    if num == ${S}:`,"        break","    total = total + num","    count = count + 1","print(total)"],
+      flow:[
+        {id:"init",kind:"box",text:"total = 0, count = 0"},
+        {id:"loop",kind:"box",text:"while True: enter the loop"},
+        {id:"read",kind:"box",text:"num = input()  (read ONE time)"},
+        {id:"cond",kind:"diamond",text:`num == ${S} ?`,sub:"True: break out of the loop.  False: keep going."},
+        {id:"add",kind:"box",text:"add to total, add 1 to count"},
+        {id:"back",kind:"back",text:"\u21A9 Go back to while True"},
+        {id:"exit",kind:"box",text:"break, then print(total)"}] };
+  },
+  pemloop(){
+    const a=+$("#v1").value||0, lim=+$("#v2").value||0, inc=+$("#v3").value||0;
+    const t = Tracer(["x"]); let warn="";
+    t.push(0,"init",{x:a},{note:`Set x to ${a}.`});
+    let x=a, passes=0;
+    for(;;){
+      const m=x*2, s=m+1, c=s<lim;
+      t.push(1,"cond",{},{kind:"cond",q:`${x} * 2 + 1 < ${lim}`,answer:c,cond:`${x}*2=${m}, ${m}+1=${s}, ${s} < ${lim}`,
+        note:`PEMDAS: multiply first, ${x} * 2 = ${m}. Then add, ${m} + 1 = ${s}. Then compare: ${s} < ${lim} is ${c?"True, run the body.":"False, leave the loop."}`});
+      if(!c){ t.push(3,"exit",{},{out:String(x),note:`Print x, which is ${x}.`}); break; }
+      if(passes>=MAX_PASSES){ warn="Infinite loop! x never gets big enough. The trace stops after "+MAX_PASSES+" passes."; t.push(null,"exit",{},{note:"Stopped. This loop would never end."}); break; }
+      const old=x; x+=inc; passes++;
+      t.push(2,"body",{x},{note:`x = ${old} + ${inc} = ${x}. Go back up and test again.`});
+    }
+    return { warn, vars:["x"], steps:t.steps,
+      code:[`x = ${a}`,`while x * 2 + 1 < ${lim}:`,`    x = x + ${inc}`,"print(x)"],
+      flow:loopFlow(`x = ${a}`,`x * 2 + 1 < ${lim}`,`x = x + ${inc}`,"print(x)") };
+  }
+};
+
+function setupViz(kind){
+  clearInterval(vizTimer);
+  if(kind==="calc"){
+    const run=()=>{
+      const e=$("#expr").value.trim();
+      if(!/^[\d\s()+\-*\/%.]+$/.test(e)){ $("#evalout").textContent="Use only numbers and + - * / % ** ( )"; return; }
+      try { const r=Function('"use strict";return ('+e+')')(); $("#evalout").textContent = `${e}  =  ${r}`; }
+      catch(err){ $("#evalout").textContent="That expression is not valid."; }
+    };
+    $("#evalbtn").onclick=run; $("#expr").onkeydown=e=>{ if(e.key==="Enter") run(); }; run(); return;
+  }
+  clearInterval(vizTimer);
+  const spec = BUILDERS[kind]();
+  const steps = spec.steps;
+  let idx = 0;
+  const ICON = ok => ok ? "\u2714 True" : "\u2718 False";
+
+  function draw(){
+    const cur = idx ? steps[idx-1] : null;
+    $("#vcode").innerHTML = spec.code.map((l,k)=>{ const on = cur && cur.line===k; return `<span class="ln${on?" hl":""}">${on?"\u25B6 ":"  "}${esc(l)}</span>`; }).join("");
+    $("#vflow").innerHTML = spec.flow.map(n=>`<li class="fnode ${n.kind}${cur&&cur.node===n.id?" on":""}">${esc(n.text)}${n.sub?`<small>${esc(n.sub)}</small>`:""}</li>`).join('<li class="arrow" aria-hidden="true">\u2193</li>');
+    $("#vboxes").innerHTML = spec.vars.map(v=>{
+      const val = cur ? cur.vars[v] : undefined, chg = cur && cur.changes.includes(v);
+      return `<div class="vb${chg?" chg":""}"><span class="vn">${v}</span><span class="vv">${val===undefined?"\u2013":esc(String(val))}</span>${chg?'<span class="tag">\u25B2 changed</span>':""}</div>`;
+    }).join("");
+    const head = `<tr><th scope="col">Step</th><th scope="col">Code line</th>${spec.vars.map(v=>`<th scope="col">${v}</th>`).join("")}<th scope="col">True / False check</th></tr>`;
+    const rows = steps.slice(0,idx).map((s,k)=>
+      `<tr class="${k===idx-1?"now":""}"><td>${k+1}</td><td>${s.line===null?"\u2013":s.line+1}</td>${spec.vars.map(v=>{
+        const c = s.changes.includes(v); const val = s.vars[v];
+        return `<td class="${c?"chg":""}">${val===undefined?"":esc(String(val))}${c?" \u25B2":""}</td>`;
+      }).join("")}<td>${s.kind==="cond"?esc(s.cond)+" "+(s.answer?'<span class="ok">'+ICON(true)+'</span>':'<span class="bad">'+ICON(false)+'</span>'):""}</td></tr>`).join("");
+    $("#vtable").innerHTML = head + rows;
+    const tw = document.querySelector(".tw"); tw.scrollTop = tw.scrollHeight;
+    $("#vvars").textContent = cur ? `Step ${idx}: ${cur.note}` + (idx>=steps.length ? "  \u2013 Done!" : "") : "Press Step to begin.";
+    $("#vout").textContent = steps.slice(0,idx).filter(s=>s.out!=null).map(s=>s.out).join("\n");
+    $("#vback").disabled = idx===0;
+    $("#vstep").disabled = idx>=steps.length;
+  }
+  function hidePrompt(){ $("#vprompt").hidden = true; }
+  function showPrompt(s){
+    const p = $("#vprompt");
+    p.hidden = false;
+    p.innerHTML = `<strong>Predict:</strong> <code>${esc(s.q)}</code> is\n<button class="act alt" id="pT">True</button><button class="act alt" id="pF">False</button><span id="pmsg" aria-live="polite"></span>`;
+    const pick = val => {
+      if(val===s.answer){ s.ok=true; hidePrompt(); forward(); }
+      else $("#pmsg").textContent = " Not quite. Look at the Variables boxes and try again.";
+    };
+    $("#pT").onclick=()=>pick(true); $("#pF").onclick=()=>pick(false); $("#pT").focus();
+  }
+  function forward(){
+    if(idx>=steps.length) return false;
+    const s = steps[idx];
+    if($("#vpredict").checked && s.kind==="cond" && !s.ok){ showPrompt(s); return false; }
+    idx++; hidePrompt(); draw(); return true;
+  }
+  function back(){
+    if(idx===0) return;
+    idx--; hidePrompt(); steps.slice(idx).forEach(s=>{ s.ok=false; }); draw();
+  }
+  function restart(){ clearInterval(vizTimer); $("#vplay").textContent="Play"; idx=0; steps.forEach(s=>{ s.ok=false; }); hidePrompt(); draw(); }
+
+  $("#vwarn").hidden = !spec.warn; $("#vwarn").textContent = spec.warn || "";
+  $("#vstep").onclick = forward;
+  $("#vback").onclick = back;
+  $("#vreset").onclick = restart;
+  $("#vplay").onclick = ()=>{
+    if($("#vplay").textContent==="Pause"){ clearInterval(vizTimer); $("#vplay").textContent="Play"; return; }
+    $("#vplay").textContent="Pause";
+    vizTimer = setInterval(()=>{ if(!forward()){ clearInterval(vizTimer); $("#vplay").textContent="Play"; } }, 1500);
+  };
+  ["v1","v2","v3"].forEach(id=>{ const e=$("#"+id); if(e) e.onchange=()=>setupViz(kind); });
+  draw();
+}
+
+$("#big").onchange=e=>document.body.classList.toggle("big", e.target.checked);
+$("#reset").onclick=()=>{ if(confirm("Clear all saved progress?")){ done={}; save(); for(const k in state) delete state[k]; render(); } };
+render();
+</script>
+</body>
+</html>
