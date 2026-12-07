@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Python for Loops: range() and Nested Loops</title>
+<style>
+  :root { --bg:#f5f7fb; --card:#fff; --ink:#1b2430; --accent:#1a5fb4; --ok:#1b7a3a; --bad:#b3261e; --code:#101828; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: system-ui, Segoe UI, Arial, sans-serif; background:var(--bg); color:var(--ink); line-height:1.5; }
+  header { background:var(--accent); color:#fff; padding:14px 20px; }
+  header h1 { margin:0; font-size:1.4rem; }
+  .layout { display:flex; flex-wrap:wrap; gap:16px; padding:16px; max-width:1100px; margin:auto; }
+  nav { flex:1 1 220px; }
+  main { flex:3 1 480px; }
+  nav button { display:block; width:100%; text-align:left; margin-bottom:6px; padding:10px; border:2px solid #c9d3e3; background:var(--card); border-radius:8px; font-size:1rem; cursor:pointer; color:var(--ink); }
+  nav button[aria-current="true"] { border-color:var(--accent); background:#e8f0fc; font-weight:600; }
+  .card { background:var(--card); border-radius:10px; padding:16px; margin-bottom:16px; box-shadow:0 1px 3px rgba(0,0,0,.12); }
+  h2 { margin-top:0; } h3 { margin:0 0 8px; }
+  pre { background:var(--code); color:#e6edf3; padding:12px; border-radius:8px; overflow:auto; font-size:1rem; margin:8px 0; }
+  .out { background:#fff8dc; color:#222; border:1px solid #e0d28a; min-height:2em; }
+  button.act { background:var(--accent); color:#fff; border:0; padding:8px 14px; border-radius:6px; font-size:1rem; cursor:pointer; margin:4px 4px 4px 0; }
+  button.alt { background:#e8edf5; color:var(--ink); border:1px solid #b9c4d8; }
+  button:disabled { opacity:.5; cursor:not-allowed; }
+  button:focus-visible, input:focus-visible { outline:3px solid #f5a623; outline-offset:2px; }
+  input[type=text], input[type=number] { font-size:1rem; padding:6px; border:2px solid #9aa8c0; border-radius:6px; font-family:monospace; }
+  .fb { margin-top:8px; font-weight:600; min-height:1.4em; }
+  .ok { color:var(--ok); } .bad { color:var(--bad); }
+  .hint { background:#eef6ff; border-left:4px solid var(--accent); padding:8px; margin-top:8px; display:none; }
+  .bar { background:#dde4f0; border-radius:8px; height:14px; overflow:hidden; }
+  .bar > div { background:var(--ok); height:100%; width:0; transition:width .3s; }
+  .vars { font-family:monospace; font-size:1.1rem; background:#eef2f9; padding:8px; border-radius:6px; min-height:2.2em; }
+  .hl { background:#7a5d00; }
+  label { font-weight:600; }
+  .tools { font-size:1.3rem; font-weight:700; padding:12px; border-radius:10px; text-align:center; margin:8px 0; }
+  .tools.on { background:#e3f6e8; border:3px solid var(--ok); color:var(--ok); }
+  .tools.off { background:#fff1f0; border:3px dashed var(--bad); color:var(--bad); }
+  .picks { display:flex; flex-wrap:wrap; gap:10px; margin:8px 0; }
+  .pick { border:3px solid #1a5fb4; border-radius:10px; padding:10px 16px; font-family:monospace; font-size:1.3rem; background:#fff; }
+  .pick.on { background:#f5a623; border-color:#5c4300; font-weight:700; }
+  .barrow { display:flex; align-items:center; gap:8px; font-family:monospace; margin:2px 0; }
+  .bl { width:2em; text-align:right; font-weight:700; }
+  .hbar { display:inline-block; height:20px; background:#1a5fb4; border-radius:3px; min-width:2px; }
+  table { border-collapse:collapse; font-family:monospace; }
+  .tw { max-height:260px; overflow:auto; display:inline-block; }
+  th, td { border:1px solid #9aa8c0; padding:4px 12px; text-align:center; }
+  th { background:#e8f0fc; }
+  body.big { font-size:1.25rem; }
+  h4 { margin:12px 0 4px; }
+  .nl { overflow-x:auto; }
+  .warn { background:#fff1f0; border:2px solid var(--bad); color:var(--bad); padding:8px; border-radius:6px; font-weight:600; margin:8px 0; }
+  .prompt { background:#fff8dc; border:2px solid #7a5d00; border-radius:8px; padding:8px; margin:8px 0; }
+  .grid { border-collapse:collapse; font-family:monospace; font-size:1.2rem; }
+  .grid th, .grid td { border:2px solid #9aa8c0; width:52px; height:48px; text-align:center; }
+  .grid th { background:#e8f0fc; }
+  .grid td.off { background:#eee; border-style:dotted; }
+  .grid td.todo { background:#fff; }
+  .grid td.done { background:#1a5fb4; color:#fff; font-weight:700; }
+  .grid td.cur { background:#f5a623; border:4px solid #5c4300; font-weight:700; }
+  svg:focus-visible, g:focus-visible, td:focus-visible { outline:3px solid #f5a623; }
+  .row { display:flex; gap:12px; flex-wrap:wrap; align-items:center; }
+</style>
+</head>
+<body>
+<header><h1>Python <code>for</code> Loops with <code>range()</code> and Nested Loops</h1></header>
+<div class="layout">
+  <nav aria-label="Levels">
+    <div class="card"><strong>Progress</strong>
+      <div class="bar" role="progressbar" id="pbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div></div></div>
+      <div id="ptext">0 of 0 levels complete</div>
+      <button class="act alt" id="reset">Reset progress</button>
+      <label><input type="checkbox" id="big"> Bigger text</label></div>
+    <div id="menu"></div>
+  </nav>
+  <main id="main" tabindex="-1"></main>
+</div>
+
+<script>
+// Each level: explanation, example code, quiz (predict output), fill-in exercise, hint, optional visualizer.
+const LEVELS = [
+ { id:"r1", title:"1. range(stop)", viz:"stop",
+   text:"A <code>for</code> loop repeats code. <code>range(5)</code> gives the numbers 0, 1, 2, 3, 4. It starts at 0 and stops <em>before</em> 5.",
+   code:"for i in range(5):\n    print(i)",
+   quiz:{ q:"What does this print?", code:"for i in range(3):\n    print(i)", opts:["1 2 3","0 1 2","0 1 2 3","1 2"], ans:1, why:"range(3) gives 0, 1, 2. It stops before 3." },
+   fill:{ q:"Print the numbers 0 to 9. Fill in the blank.", code:"for i in range(___):\n    print(i)", ans:["10"], why:"range(10) stops before 10." },
+   hint:"The stop value is not included. To get 0 through 9, stop at 10." },
+ { id:"r2", title:"2. range(start, stop)", viz:"startstop",
+   text:"<code>range(start, stop)</code> begins at <code>start</code> and stops before <code>stop</code>. <code>range(1, 6)</code> gives 1, 2, 3, 4, 5.",
+   code:"for n in range(1, 6):\n    print(n)",
+   quiz:{ q:"How many times does this loop run?", code:"for n in range(4, 9):\n    print(n)", opts:["4","5","6","9"], ans:1, why:"It prints 4, 5, 6, 7, 8. That is 5 numbers (9 - 4)." },
+   fill:{ q:"Print the numbers 1 to 10 (including 10).", code:"for n in range(1, ___):\n    print(n)", ans:["11"], why:"The stop is not included, so use 11." },
+   hint:"Stop is one more than the last number you want." },
+ { id:"r3", title:"3. range(start, stop, step)", viz:"full",
+   text:"The third number is the <strong>step</strong>, how much to add each time. <code>range(0, 10, 2)</code> gives 0, 2, 4, 6, 8. A negative step counts down: <code>range(5, 0, -1)</code> gives 5, 4, 3, 2, 1.",
+   code:"for i in range(10, 0, -2):\n    print(i)",
+   quiz:{ q:"What does this print?", code:"for i in range(2, 12, 3):\n    print(i, end=' ')", opts:["2 5 8 11","2 5 8","3 6 9","2 5 8 11 14"], ans:0, why:"2, then 5, 8, 11. The next value, 14, is past the stop." },
+   fill:{ q:"Count down from 10 to 1.", code:"for i in range(10, 0, ___):\n    print(i)", ans:["-1"], why:"A step of -1 counts down by one." },
+   hint:"To count down, the step must be negative, and start must be bigger than stop." },
+ { id:"a1", title:"4. Accumulators (sums)", viz:null,
+   text:"An <strong>accumulator</strong> is a variable that builds up a result. Start it before the loop, then update it inside the loop.",
+   code:"total = 0\nfor i in range(1, 6):\n    total = total + i\nprint(total)   # 15",
+   quiz:{ q:"What is printed?", code:"total = 0\nfor i in range(1, 4):\n    total = total + i\nprint(total)", opts:["3","6","10","0"], ans:1, why:"1 + 2 + 3 = 6." },
+   fill:{ q:"Add up the numbers 1 to 100.", code:"total = 0\nfor i in range(1, ___):\n    total += i", ans:["101"], why:"Use 101 so that 100 is included." },
+   hint:"Set total to 0 BEFORE the loop, not inside it." },
+ { id:"n1", title:"5. Nested loops", viz:"nested",
+   text:"A loop inside a loop is a <strong>nested loop</strong>. The inner loop runs completely for every single pass of the outer loop. 3 outer passes x 4 inner passes = 12 total.",
+   code:"for row in range(3):\n    for col in range(4):\n        print(row, col)",
+   quiz:{ q:"How many times does print run?", code:"for a in range(2):\n    for b in range(5):\n        print(a, b)", opts:["7","10","5","2"], ans:1, why:"2 x 5 = 10." },
+   fill:{ q:"Make a 3-row by 3-column block of stars.", code:"for r in range(3):\n    for c in range(3):\n        print('*', end=___)\n    print()", ans:["''",'""'], why:"end='' keeps the stars on the same line. The empty print() starts a new row." },
+   hint:"end='' (two quote marks, nothing between) tells print not to jump to a new line." },
+ { id:"n2", title:"6. Patterns and tables", viz:"tri",
+   text:"Use the outer loop variable inside the inner loop's range to make shapes, like a triangle. A multiplication table multiplies the two loop variables.",
+   code:"for row in range(1, 5):\n    for col in range(row):\n        print('*', end='')\n    print()\n# *\n# **\n# ***\n# ****",
+   quiz:{ q:"What is the last row printed?", code:"for row in range(1, 4):\n    for col in range(row):\n        print('#', end='')\n    print()", opts:["#","##","###","####"], ans:2, why:"On the last pass row is 3, so the inner loop prints 3 symbols." },
+   fill:{ q:"Make a 5 x 5 multiplication table. Multiply a by the inner loop variable.", code:"for a in range(1, 6):\n    for b in range(1, 6):\n        print(a * ___, end='\\t')\n    print()", ans:["b"], why:"Multiply the outer variable a by the inner variable b." },
+   hint:"The inner loop variable is named b." },
+ { id:"c1", title:"7. Challenge: loops + if", viz:null,
+   text:"Combine loops with <code>if</code>. The remainder operator <code>%</code> checks for even numbers: <code>n % 2 == 0</code>.",
+   code:"count = 0\nfor n in range(1, 21):\n    if n % 3 == 0:\n        count += 1\nprint(count)   # 6",
+   quiz:{ q:"What is printed?", code:"total = 0\nfor n in range(1, 11):\n    if n % 2 == 0:\n        total += n\nprint(total)", opts:["25","30","55","20"], ans:1, why:"2 + 4 + 6 + 8 + 10 = 30." },
+   fill:{ q:"Sum only the odd numbers from 1 to 9.", code:"total = 0\nfor n in range(1, 10):\n    if n % 2 == ___:\n        total += n", ans:["1"], why:"Odd numbers leave a remainder of 1 when divided by 2." },
+   hint:"Even numbers have remainder 0 when divided by 2. Odd numbers have remainder 1." },
+ { id:"m1", title:"8. import random (what is it?)", viz:"imp",
+   text:"A <strong>module</strong> is a toolbox of ready-made code written by other programmers. The <code>random</code> module is the toolbox for chance: dice rolls, picking a card, shuffling. <code>import random</code> carries that toolbox into your program. Put it on the <strong>first line</strong>. Then use a tool with the toolbox name, a dot, and the tool name: <code>random.randint(1, 6)</code>.",
+   code:"import random\n\nprint(random.randint(1, 6))",
+   quiz:{ q:"What happens if you run this without the import line?", code:"print(random.randint(1, 6))", opts:["It prints a number from 1 to 6","NameError: name 'random' is not defined","It prints 0","Nothing happens"], ans:1, why:"Python does not know what random is until you import it." },
+   fill:{ q:"Bring in the random toolbox.", code:"___ random\nprint(random.randint(1, 6))", ans:["import"], why:"import random loads the toolbox." },
+   hint:"The word is import. It goes on the first line." },
+ { id:"m2", title:"9. random.randint(a, b)", viz:"randint",
+   text:"<code>random.randint(a, b)</code> picks a random <strong>whole number</strong> from <code>a</code> to <code>b</code>. Be careful: unlike <code>range()</code>, <strong>both ends are included</strong>. <code>randint(1, 6)</code> can give 1, 2, 3, 4, 5 or 6, like a die.",
+   code:"import random\n\nroll = random.randint(1, 6)\nprint(roll)",
+   quiz:{ q:"Which value can x NEVER be?", code:"x = random.randint(1, 3)", opts:["1","2","3","4"], ans:3, why:"randint includes both ends, so 1, 2 and 3 are possible. 4 is outside." },
+   fill:{ q:"Pick a random number from 1 to 10 (10 included).", code:"n = random.randint(1, ___)", ans:["10"], why:"The last number is included, so use 10, not 11." },
+   hint:"With randint the end number is included. With range it is not." },
+ { id:"m3", title:"10. random.choice(list)", viz:"choice",
+   text:"<code>random.choice(items)</code> picks <strong>one item</strong> from a list. The item keeps its type: text (<code>str</code>), whole numbers (<code>int</code>) or decimals (<code>float</code>). Text goes in quotes. Numbers do not.",
+   code:"import random\n\ncolors = [\"red\", \"blue\", \"green\"]\nprint(random.choice(colors))\n\nnums = [2, 4, 6, 8]\nprint(random.choice(nums))\n\nprices = [1.5, 2.5, 3.5]\nprint(random.choice(prices))",
+   quiz:{ q:"Which of these could pick be?", code:"colors = [\"red\", \"blue\", \"green\"]\npick = random.choice(colors)", opts:["\"red\"","\"yellow\"","0","[\"red\", \"blue\"]"], ans:0, why:"choice returns one item that is already in the list." },
+   fill:{ q:"Pick a random item from the list nums.", code:"nums = [2, 4, 6, 8]\nprint(random.___(nums))", ans:["choice"], why:"random.choice(list) returns one item from the list." },
+   hint:"The tool name means 'make a choice'." },
+ { id:"m4", title:"11. random.random()", viz:"rand01",
+   text:"<code>random.random()</code> gives a random <strong>float</strong> (a decimal) from <code>0.0</code> up to, but <strong>not including</strong>, <code>1.0</code>. It takes no numbers inside the parentheses. Think of a ruler from 0 to 1 with a spinner that can land anywhere on it. To use a bigger range, <strong>multiply</strong>: <code>random.random() * 10</code> gives 0.0 up to (not including) 10. Wrap it in <code>int()</code> to cut off the decimals. <code>int(random.random() * 6) + 1</code> works like <code>randint(1, 6)</code>.",
+   code:"import random\n\nr = random.random()      # 0.0 to 0.999...\nprint(r)\nprint(r * 10)            # 0.0 to 9.999...\nprint(int(r * 10))       # 0 to 9",
+   quiz:{ q:"Which value can random.random() NEVER give?", code:"x = random.random()", opts:["0.0","0.5","0.9999","1.0"], ans:3, why:"The top of the range, 1.0, is not included." },
+   fill:{ q:"Make a random float from 0 up to (not including) 10.", code:"x = random.random() * ___", ans:["10"], why:"Multiplying stretches the 0 to 1 ruler to 0 to 10." },
+   hint:"Multiply by the top of the range you want." },
+ { id:"m5", title:"12. Random + loops", viz:"randloop",
+   text:"Loops and random work together. A <code>for</code> loop can roll a die many times. Each pass makes a new random number, so the output changes every time you run the program. Use an accumulator to keep a total.",
+   code:"import random\n\ntotal = 0\nfor i in range(5):\n    roll = random.randint(1, 6)\n    print(roll)\n    total = total + roll\nprint(\"Total:\", total)",
+   quiz:{ q:"How many numbers does this print?", code:"for i in range(4):\n    print(random.randint(1, 6))", opts:["1","4","6","It changes every time"], ans:1, why:"The loop runs 4 times. The numbers change, but the count does not." },
+   fill:{ q:"Roll a die 5 times.", code:"for i in range(___):\n    print(random.randint(1, 6))", ans:["5"], why:"range(5) repeats the loop 5 times." },
+   hint:"The number inside range() is how many times the loop runs." }
+];
+
+const KEY = "forLoopsProgress";
+let done = {};
+try { done = JSON.parse(localStorage.getItem(KEY) || "{}"); } catch(e) { done = {}; }
+let current = 0;
+const state = {};
+const $ = s => document.querySelector(s);
+const esc = s => s.replace(/&/g,"&amp;").replace(/</g,"&lt;");
+
+function save(){ try { localStorage.setItem(KEY, JSON.stringify(done)); } catch(e) {} }
+function renderMenu(){
+  $("#menu").innerHTML = LEVELS.map((l,i)=>`<button data-i="${i}" ${i===current?'aria-current="true"':''}>${done[l.id]?"\u2705 ":""}${l.title}</button>`).join("");
+  document.querySelectorAll("#menu button").forEach(b=>b.onclick=()=>{current=+b.dataset.i;render();$("#main").focus();});
+  const n = Object.keys(done).length, pct = Math.round(100*n/LEVELS.length);
+  $("#pbar div").style.width = pct+"%"; $("#pbar").setAttribute("aria-valuenow",pct);
+  $("#ptext").textContent = `${n} of ${LEVELS.length} levels complete`;
+}
+
+// A level is complete once both the quiz and the fill-in are answered correctly.
+function mark(id, part){
+  state[id][part]=true;
+  if(state[id].quiz && state[id].fill){ done[id]=true; save(); renderMenu(); }
+}
+
+function render(){
+  const L = LEVELS[current];
+  if(!state[L.id]) state[L.id] = done[L.id] ? {quiz:true, fill:true} : {};
+  $("#main").innerHTML = `
+  <div class="card"><h2>${L.title}</h2><p>${L.text}</p><pre>${esc(L.code)}</pre></div>
+  ${L.viz ? vizCard(L.viz) : ""}
+  <div class="card"><h3>Predict the output</h3><p>${L.quiz.q}</p><pre>${esc(L.quiz.code)}</pre>
+    <div id="opts">${L.quiz.opts.map((o,i)=>`<button class="act alt" data-i="${i}">${esc(o)}</button>`).join("")}</div>
+    <div class="fb" id="qfb" aria-live="polite"></div></div>
+  <div class="card"><h3>Fill in the code</h3><p>${L.fill.q}</p><pre>${esc(L.fill.code)}</pre>
+    <label for="ans">Your answer for ___</label> <input type="text" id="ans" autocomplete="off">
+    <button class="act" id="chk">Check</button> <button class="act alt" id="hbtn">Hint</button>
+    <div class="fb" id="ffb" aria-live="polite"></div><div class="hint" id="hint">${L.hint}</div></div>
+  <button class="act alt" id="prev" ${current===0?"disabled":""}>Previous</button>
+  <button class="act" id="next" ${current===LEVELS.length-1?"disabled":""}>Next level</button>`;
+  document.querySelectorAll("#opts button").forEach(b=>b.onclick=()=>{
+    const ok = +b.dataset.i===L.quiz.ans;
+    $("#qfb").className="fb "+(ok?"ok":"bad");
+    $("#qfb").textContent = ok ? "Correct! "+L.quiz.why : "Not quite. Trace the loop one pass at a time and try again.";
+    if(ok) mark(L.id,"quiz");
+  });
+  const check=()=>{
+    const v=$("#ans").value.trim(), ok=L.fill.ans.includes(v);
+    $("#ffb").className="fb "+(ok?"ok":"bad");
+    $("#ffb").textContent = ok ? "Great work! "+L.fill.why : "Not yet. Click Hint if you are stuck.";
+    if(ok) mark(L.id,"fill");
+  };
+  $("#chk").onclick=check;
+  $("#ans").onkeydown=e=>{ if(e.key==="Enter") check(); };
+  $("#hbtn").onclick=()=>{ $("#hint").style.display="block"; };
+  $("#prev").onclick=()=>{current--;render();$("#main").focus();};
+  $("#next").onclick=()=>{current++;render();$("#main").focus();};
+  if(L.viz) setupViz(L.viz);
+  renderMenu();
+}
+
+// ---------- Number-line visualizer ----------
+let vizTimer = null;
+const INPUT_HTML = {
+  stop: `<label for="v2">range(</label><input type="number" id="v2" value="5" min="0" max="20" style="width:4.5em"><span>)</span>`,
+  startstop: `<label for="v1">range(start</label><input type="number" id="v1" value="1" min="-10" max="20" style="width:4.5em">
+      <label for="v2">stop</label><input type="number" id="v2" value="6" min="-10" max="20" style="width:4.5em"><span>)</span>`,
+  full: `<label for="v1">range(start</label><input type="number" id="v1" value="0" min="-10" max="20" style="width:4.5em">
+      <label for="v2">stop</label><input type="number" id="v2" value="10" min="-10" max="20" style="width:4.5em">
+      <label for="v3">step</label><input type="number" id="v3" value="2" min="-10" max="10" style="width:4.5em"><span>)</span>`,
+  nested: `<label for="v1">Outer range(</label><input type="number" id="v1" value="3" min="1" max="6" style="width:4em"><span>)</span>
+      <label for="v2">Inner range(</label><input type="number" id="v2" value="4" min="1" max="6" style="width:4em"><span>)</span>`,
+  tri: `<label for="v1">Rows: range(1,</label><input type="number" id="v1" value="5" min="2" max="8" style="width:4em"><span>+ 1)</span>`
+};
+function vizCard(kind){
+  if(RAND_CARD[kind]) return RAND_CARD[kind];
+  const nested = kind==="nested" || kind==="tri";
+  return `<div class="card"><h3>${nested?"Nested loops, shown as number lines and a grid":"Hop along the number line"}</h3>
+    <p>${nested
+      ? "The <strong>outer</strong> line moves one step. Then the <strong>inner</strong> line runs all the way from its start to its stop, and starts over for the next outer step."
+      : "Each <strong>blue dot</strong> is a number the loop lands on. The <strong>green START</strong> is included. The <strong>red STOP</strong> is <em>never</em> landed on."}</p>
+    <div class="row">${INPUT_HTML[kind]}</div>
+    <div class="warn" id="vwarn" hidden></div>
+    <pre id="vcode"></pre>
+    <div id="vlines"></div>
+    <div id="vgrid"></div>
+    <div class="vars" id="vvars" aria-live="polite"></div>
+    <div class="prompt" id="vprompt" hidden></div>
+    <div class="row">
+      <button class="act alt" id="vback">Back</button>
+      <button class="act" id="vstep">Next hop</button>
+      <button class="act alt" id="vplay">Play</button>
+      <button class="act alt" id="vreset">Restart</button>
+      <label><input type="checkbox" id="vquiz"> Quiz me: click where it lands next</label>
+    </div>
+    <h4>Output so far</h4><pre class="out" id="vout" aria-label="Output"></pre></div>`;
+}
+
+const clampInt = (id, def, lo, hi) => { const v = Math.round(+$("#"+id).value); return Number.isFinite(v) ? Math.max(lo, Math.min(hi, v)) : def; };
+
+// Draws one number line as SVG. Landing = numbers the loop visits; visited = landed so far.
+function numberLine(o){
+  const W = 46, PAD = 70, n = o.hi - o.lo + 1, w = n*W + 2*PAD, y = 70;
+  const x = v => PAD + (v - o.lo)*W + W/2;
+  let s = `<svg viewBox="0 0 ${w} 190" width="${w}" height="190" role="img" aria-label="${esc(o.aria)}">`;
+  s += `<line x1="4" y1="${y}" x2="${w-4}" y2="${y}" stroke="#333" stroke-width="3"/>`;
+  for(let k=1;k<o.visited.length;k++){
+    const x1=x(o.visited[k-1]), x2=x(o.visited[k]), mid=(x1+x2)/2;
+    s += `<path d="M ${x1} ${y-14} Q ${mid} ${y-60} ${x2} ${y-14}" fill="none" stroke="#1a5fb4" stroke-width="3"/>`;
+  }
+  for(let v=o.lo; v<=o.hi; v++){
+    const land = o.landings.includes(v), done = o.visited.includes(v), cur = v===o.cur;
+    const hit = o.quiz && land ? ` data-v="${v}" tabindex="0" role="button" aria-label="Number ${v}" style="cursor:pointer"` : "";
+    s += `<g${hit}><rect x="${x(v)-W/2}" y="20" width="${W}" height="150" fill="transparent"/>`;
+    s += `<line x1="${x(v)}" y1="${y-8}" x2="${x(v)}" y2="${y+8}" stroke="#333" stroke-width="2"/>`;
+    if(cur) s += `<circle cx="${x(v)}" cy="${y}" r="16" fill="#f5a623" stroke="#5c4300" stroke-width="4"/>`;
+    else if(done) s += `<circle cx="${x(v)}" cy="${y}" r="11" fill="#1a5fb4"/>`;
+    else if(land) s += `<circle cx="${x(v)}" cy="${y}" r="10" fill="#fff" stroke="#1a5fb4" stroke-width="3" stroke-dasharray="4 3"/>`;
+    s += `<text x="${x(v)}" y="${y+34}" text-anchor="middle" font-size="${land?18:14}" font-weight="${land?700:400}" fill="${land?"#101828":"#666"}">${v}</text></g>`;
+  }
+  if(o.cur!==null) s += `<text x="${x(o.cur)}" y="${y-30}" text-anchor="middle" font-size="18" font-weight="700" fill="#5c4300">\u25BC ${o.varName} = ${o.cur}</text>`;
+  const sx = x(o.start), ex = x(o.stop);
+  if(!o.plain && o.start>=o.lo && o.start<=o.hi){
+    s += `<circle cx="${sx}" cy="${y}" r="19" fill="none" stroke="#1b7a3a" stroke-width="3"/>`;
+    s += `<text x="${sx}" y="${y+56}" text-anchor="middle" font-size="15" font-weight="700" fill="#1b7a3a">\u2691 START</text><text x="${sx}" y="${y+72}" text-anchor="middle" font-size="13" fill="#1b7a3a">(included)</text>`;
+  }
+  if(!o.plain && o.stop>=o.lo && o.stop<=o.hi){
+    s += `<path d="M ${ex-8} ${y-8} L ${ex+8} ${y+8} M ${ex+8} ${y-8} L ${ex-8} ${y+8}" stroke="#b3261e" stroke-width="4"/>`;
+    s += `<text x="${ex}" y="${y+88}" text-anchor="middle" font-size="15" font-weight="700" fill="#b3261e">\u2716 STOP</text><text x="${ex}" y="${y+104}" text-anchor="middle" font-size="13" fill="#b3261e">(not included)</text>`;
+  }
+  return s + "</svg>";
+}
+function setupViz(kind){
+  clearInterval(vizTimer);
+  if(RAND_CARD[kind]) return setupRand(kind);
+  const nested = kind==="nested" || kind==="tri";
+  let model;
+  if(!nested){
+    const a = kind==="stop" ? 0 : clampInt("v1",0,-10,20), b = clampInt("v2",5,kind==="stop"?0:-10,20);
+    let s = kind==="full" ? clampInt("v3",1,-10,10) : 1, warn = "";
+    if(s===0){ s = 1; warn = "A step of 0 would never move, so the step is set to 1."; }
+    const landings = [];
+    for(let i=a; s>0 ? i<b : i>b; i+=s) landings.push(i);
+    if(!landings.length) warn = (warn?warn+" ":"") + "No dots! The first number is already at or past STOP, so the loop body never runs. (To count down, use a negative step.)";
+    const args = kind==="stop" ? `${b}` : kind==="startstop" ? `${a}, ${b}` : `${a}, ${b}, ${s}`;
+    model = { warn, a, b, s, landings, code:`for i in range(${args}):\n    print(i)`, steps:landings };
+  } else {
+    let outerVals, innerLen, innerMax, code, chunk, oStart, oStop;
+    if(kind==="nested"){
+      const o = clampInt("v1",3,1,6), n = clampInt("v2",4,1,6);
+      oStart=0; oStop=o; outerVals=[...Array(o).keys()]; innerLen=()=>n; innerMax=n;
+      code=`for row in range(${o}):\n    for col in range(${n}):\n        print(row, col)`;
+      chunk = st => `${st.rv} ${st.c}\n`;
+    } else {
+      const N = clampInt("v1",5,2,8);
+      oStart=1; oStop=N+1; outerVals=[...Array(N).keys()].map(k=>k+1); innerLen=rv=>rv; innerMax=N;
+      code=`for row in range(1, ${N+1}):\n    for col in range(row):\n        print('*', end='')\n    print()`;
+      chunk = st => "*" + (st.c===st.len-1 ? "\n" : "");
+    }
+    const steps = [];
+    outerVals.forEach((rv,ri)=>{ for(let c=0;c<innerLen(rv);c++) steps.push({ri,rv,c,len:innerLen(rv)}); });
+    model = { warn:"", code, steps, outerVals, innerLen, innerMax, oStart, oStop, chunk };
+  }
+  let idx = 0;
+
+  function drawSimple(){
+    const m = model, cur = idx ? m.landings[idx-1] : null, visited = m.landings.slice(0,idx);
+    const lo = Math.min(m.a,m.b), hi = Math.max(m.a,m.b);
+    $("#vlines").innerHTML = `<div class="nl">${numberLine({lo,hi,start:m.a,stop:m.b,landings:m.landings,visited,cur,varName:"i",quiz:quizWaiting,
+      aria:`Number line from ${lo} to ${hi}. The loop lands on ${m.landings.join(", ")||"no numbers"}.`})}</div>`;
+    let note = "Press Next hop to start. The loop begins at START.";
+    if(idx){
+      note = `Hop ${idx}: i = ${cur}. Print ${cur}.`;
+      if(idx===m.landings.length){ const nx = cur + m.s; note += ` The next number would be ${nx}, which is at or past STOP (${m.b}), so the loop ends. Done!`; }
+    } else if(!m.landings.length) note = "The loop never runs.";
+    $("#vvars").textContent = note;
+    $("#vout").textContent = visited.join("\n");
+  }
+  function drawNested(){
+    const m = model, cur = idx ? m.steps[idx-1] : null, done = m.steps.slice(0,idx);
+    const rowNow = cur ? cur.rv : null;
+    const outerVisited = cur ? m.outerVals.filter(v=>v<=cur.rv) : [];
+    const innerVisited = cur ? [...Array(cur.c+1).keys()] : [];
+    const innerStop = cur ? cur.len : (m.steps[0] ? m.steps[0].len : 0);
+    $("#vlines").innerHTML =
+      `<h4>Outer loop: <code>row</code></h4><div class="nl">${numberLine({lo:m.oStart,hi:m.oStop,start:m.oStart,stop:m.oStop,landings:m.outerVals,visited:outerVisited,cur:rowNow,varName:"row",quiz:false,aria:"Outer number line"})}</div>
+       <h4>Inner loop: <code>col</code> (starts over every row)</h4><div class="nl">${numberLine({lo:0,hi:m.innerMax,start:0,stop:innerStop,landings:[...Array(innerStop).keys()],visited:innerVisited,cur:cur?cur.c:null,varName:"col",quiz:false,aria:"Inner number line"})}</div>`;
+    const showN = kind==="nested";
+    let g = `<table class="grid" aria-label="Grid of passes"><tr><th scope="col">row \\ col</th>${[...Array(m.innerMax).keys()].map(c=>`<th scope="col">${c}</th>`).join("")}</tr>`;
+    m.outerVals.forEach((rv,ri)=>{
+      g += `<tr><th scope="row">${rv}</th>`;
+      for(let c=0;c<m.innerMax;c++){
+        const k = m.steps.findIndex(s=>s.ri===ri && s.c===c);
+        if(k<0){ g += `<td class="off"></td>`; continue; }
+        const isCur = k===idx-1, isDone = k<idx-1;
+        const attrs = quizWaiting ? ` data-k="${k}" tabindex="0" role="button" aria-label="Row ${rv}, column ${c}" style="cursor:pointer"` : "";
+        g += `<td class="${isCur?"cur":isDone?"done":"todo"}"${attrs}>${k<idx ? (showN ? (isCur?"\u25B6 ":"")+(k+1) : "*") : ""}</td>`;
+      }
+      g += "</tr>";
+    });
+    $("#vgrid").innerHTML = `<h4>Grid: each box is one pass (the number is the order)</h4><div class="nl">${g}</table></div>`;
+    let note = "Press Next hop to start.";
+    if(cur){
+      note = `Pass ${idx} of ${m.steps.length}: row = ${cur.rv}, col = ${cur.c}.`;
+      if(cur.c===0 && idx>1) note += " The inner loop started over from 0 because the outer loop moved forward.";
+      if(cur.c===cur.len-1) note += cur.ri===m.outerVals.length-1 ? " Both loops are finished. Done!" : " The inner loop is finished for this row. Next, the outer loop moves forward.";
+    }
+    $("#vvars").textContent = note;
+    $("#vout").textContent = done.map(m.chunk).join("").replace(/\n$/,"");
+  }
+
+  let quizWaiting = false;
+  function draw(){
+    nested ? drawNested() : drawSimple();
+    $("#vback").disabled = idx===0;
+    $("#vstep").disabled = idx>=model.steps.length;
+  }
+  function hidePrompt(){ quizWaiting=false; $("#vprompt").hidden=true; }
+  function forward(){
+    if(idx>=model.steps.length) return false;
+    if($("#vquiz").checked && !quizWaiting){
+      quizWaiting = true;
+      const p = $("#vprompt"); p.hidden=false;
+      p.innerHTML = `<strong>Predict:</strong> ${nested?"click the box that lights up next.":"click the number where <code>i</code> lands next."} <span id="pmsg" aria-live="polite"></span>`;
+      draw(); return false;
+    }
+    hidePrompt(); idx++; draw(); return true;
+  }
+  function pick(ok){
+    if(ok){ hidePrompt(); idx++; draw(); }
+    else $("#pmsg").textContent = " Not quite. The next blue dashed dot (or the next box in order) is next. Try again.";
+  }
+  function onPick(e){
+    if(!quizWaiting) return;
+    if(e.type==="keydown" && e.key!=="Enter" && e.key!==" ") return;
+    const t = e.target.closest("[data-v],[data-k]"); if(!t) return;
+    e.preventDefault();
+    pick(nested ? +t.dataset.k===idx : +t.dataset.v===model.landings[idx]);
+  }
+  ["vlines","vgrid"].forEach(id=>{ $("#"+id).addEventListener("click",onPick); $("#"+id).addEventListener("keydown",onPick); });
+
+  $("#vwarn").hidden = !model.warn; $("#vwarn").textContent = model.warn || "";
+  $("#vcode").textContent = model.code;
+  $("#vstep").onclick = forward;
+  $("#vback").onclick = ()=>{ if(idx){ idx--; hidePrompt(); draw(); } };
+  $("#vreset").onclick = ()=>{ clearInterval(vizTimer); $("#vplay").textContent="Play"; idx=0; hidePrompt(); draw(); };
+  $("#vquiz").onchange = ()=>{ hidePrompt(); draw(); };
+  $("#vplay").onclick = ()=>{
+    if($("#vplay").textContent==="Pause"){ clearInterval(vizTimer); $("#vplay").textContent="Play"; return; }
+    $("#vplay").textContent="Pause";
+    vizTimer = setInterval(()=>{ if(!forward()){ clearInterval(vizTimer); $("#vplay").textContent="Play"; } }, 1300);
+  };
+  ["v1","v2","v3"].forEach(id=>{ const e=$("#"+id); if(e) e.onchange=()=>setupViz(kind); });
+  draw();
+}
+
+// ---------- Random playground ----------
+const RCARD = (title, blurb, inputs, buttons) => `<div class="card"><h3>${title}</h3><p>${blurb}</p>
+  <div class="row">${inputs}</div><pre id="vcode"></pre><div id="vlines"></div>
+  <div class="vars" id="vvars" aria-live="polite">Press the button to try it.</div>
+  <div class="row">${buttons}<button class="act alt" id="rclear">Clear</button></div>
+  <h4>Output</h4><pre class="out" id="vout" aria-label="Output"></pre></div>`;
+const RNUM = (id,val,label,min,max) => `<label for="${id}">${label}</label> <input type="number" id="${id}" value="${val}" min="${min}" max="${max}" style="width:5em">`;
+const RAND_CARD = {
+  imp: RCARD("Is the toolbox loaded?", "Turn the import line on and off, then press Run. See what Python says.",
+    `<label><input type="checkbox" id="rimp" checked> Include <code>import random</code></label>`,
+    `<button class="act" id="rrun">Run</button>`),
+  randint: RCARD("Roll with randint()", "Pick the smallest and largest number. Both ends can be picked. The orange dot is the last number picked.",
+    RNUM("r1",1,"smallest (a)",-10,20)+RNUM("r2",6,"largest (b)",-10,30),
+    `<button class="act" id="rrun">Roll once</button><button class="act alt" id="rrun10">Roll 10 times</button>`),
+  choice: RCARD("Pick with choice()", "Choose a kind of list, or type your own items separated by commas.",
+    `<label><input type="radio" name="ck" value="str" checked> text (str)</label>
+     <label><input type="radio" name="ck" value="int"> whole numbers (int)</label>
+     <label><input type="radio" name="ck" value="float"> decimals (float)</label>
+     <label for="r1">List items</label> <input type="text" id="r1" size="26" value="red, blue, green, yellow">`,
+    `<button class="act" id="rrun">Pick once</button><button class="act alt" id="rrun10">Pick 5 times</button>`),
+  rand01: RCARD("Spin with random()", "random() picks a decimal on the 0 to 1 ruler. The red X at the end means that number is never picked. Then multiply to stretch the ruler.",
+    RNUM("r1",10,"multiply by",1,100),
+    `<button class="act" id="rrun">Spin random.random()</button>`),
+  randloop: RCARD("Roll many times in a loop", "Set how many rolls, then Run. Watch the table and the bar chart.",
+    RNUM("r1",10,"rolls (range)",1,15)+RNUM("r2",1,"smallest",1,20)+RNUM("r3",6,"largest",1,20),
+    `<button class="act" id="rrun">Run the loop</button>`)
+};
+
+const randInt = (a,b) => a + Math.floor(Math.random()*(b-a+1));
+
+// Draws a 0..max float ruler. The max end is marked as never reached.
+function floatLine(val, max, label){
+  const L = 30, R = 570, x = v => L + (v/max)*(R-L);
+  let s = `<svg viewBox="0 0 620 130" width="620" height="130" role="img" aria-label="${esc(label)} is ${val===null?"not picked yet":val.toFixed(4)} on a ruler from 0 to ${max}">`;
+  s += `<line x1="${L}" y1="60" x2="${R}" y2="60" stroke="#333" stroke-width="3"/>`;
+  for(let k=0;k<=4;k++){ const v=max*k/4; s += `<line x1="${x(v)}" y1="52" x2="${x(v)}" y2="68" stroke="#333" stroke-width="2"/><text x="${x(v)}" y="90" text-anchor="middle" font-size="15">${+v.toFixed(2)}</text>`; }
+  s += `<path d="M ${R-8} 52 L ${R+8} 68 M ${R+8} 52 L ${R-8} 68" stroke="#b3261e" stroke-width="4"/><text x="${R}" y="115" text-anchor="middle" font-size="13" font-weight="700" fill="#b3261e">\u2716 ${+max.toFixed(2)} never picked</text>`;
+  if(val!==null) s += `<circle cx="${x(val)}" cy="60" r="12" fill="#f5a623" stroke="#5c4300" stroke-width="4"/><text x="${x(val)}" y="30" text-anchor="middle" font-size="17" font-weight="700" fill="#5c4300">\u25BC ${label} = ${+val.toFixed(4)}</text>`;
+  return s + "</svg>";
+}
+
+function setupRand(kind){
+  const say = t => { $("#vvars").textContent = t; };
+  let last = null, picks = [], refresh;
+  const val = id => $("#"+id);
+  const clearAll = () => { last=null; picks=[]; $("#vout").textContent=""; say("Press the button to try it."); refresh(); };
+  $("#rclear").onclick = clearAll;
+
+  if(kind==="imp"){
+    refresh = () => {
+      const on = val("rimp").checked;
+      $("#vcode").textContent = (on?"import random\n":"") + "print(random.randint(1, 6))";
+      $("#vlines").innerHTML = `<div class="tools ${on?"on":"off"}">\uD83E\uDDF0 random toolbox: ${on?"\u2714 LOADED":"\u2718 NOT loaded"}</div>`;
+    };
+    val("rimp").onchange = () => { $("#vout").textContent=""; say("Press Run."); refresh(); };
+    val("rrun").onclick = () => {
+      if(val("rimp").checked){ $("#vout").textContent = String(randInt(1,6)); say("It works. Python found the random toolbox."); }
+      else { $("#vout").textContent = "NameError: name 'random' is not defined"; say("Python does not know what random is yet. Add import random on the first line."); }
+    };
+  }
+
+  if(kind==="randint"){
+    const range = () => { let a=clampInt("r1",1,-10,20), b=clampInt("r2",6,-10,30); if(b<a) [a,b]=[b,a]; if(b-a>20) b=a+20; return [a,b]; };
+    refresh = () => {
+      const [a,b] = range();
+      if(last!==null && (last<a || last>b)) last=null;
+      $("#vcode").textContent = `import random\n\nx = random.randint(${a}, ${b})\nprint(x)`;
+      $("#vlines").innerHTML = `<div class="nl">${numberLine({lo:a,hi:b,start:a,stop:null,plain:true,landings:Array.from({length:b-a+1},(_,k)=>a+k),visited:[],cur:last,varName:"x",quiz:false,aria:`Number line from ${a} to ${b}. Every number can be picked.`})}</div>`;
+    };
+    const roll = n => {
+      const [a,b] = range(); const r = [];
+      for(let k=0;k<n;k++) r.push(randInt(a,b));
+      last = r[r.length-1]; refresh();
+      $("#vout").textContent = r.join("\n");
+      say(`x = ${last}. It is between ${a} and ${b}. Both ${a} and ${b} could be picked.`);
+    };
+    val("rrun").onclick = () => roll(1); val("rrun10").onclick = () => roll(10);
+    ["r1","r2"].forEach(id => val(id).onchange = clearAll);
+  }
+
+  if(kind==="choice"){
+    const PRESET = { str:"red, blue, green, yellow", int:"2, 4, 6, 8", float:"1.5, 2.5, 3.5, 4.5" };
+    const NAME = { str:"colors", int:"nums", float:"prices" };
+    const parse = () => {
+      const raw = val("r1").value.split(",").map(x=>x.trim()).filter(x=>x!=="");
+      const numeric = raw.length>0 && raw.every(x=>x!=="" && !isNaN(Number(x)));
+      const type = !numeric ? "str" : raw.some(x=>x.includes(".")) ? "float" : "int";
+      return { raw, type, lit: raw.map(x=> type==="str" ? `"${x.replace(/"/g,"")}"` : x) };
+    };
+    refresh = () => {
+      const p = parse(); if(last!==null && last>=p.raw.length) last=null;
+      $("#vcode").textContent = `import random\n\n${NAME[p.type]} = [${p.lit.join(", ")}]\nprint(random.choice(${NAME[p.type]}))`;
+      $("#vlines").innerHTML = `<div class="picks">${p.raw.map((x,i)=>`<span class="pick${i===last?" on":""}">${i===last?"\u25BC ":""}${esc(p.type==="str"?'"'+x+'"':x)}</span>`).join("")}</div>`;
+    };
+    const pick = n => {
+      const p = parse();
+      if(!p.raw.length){ $("#vout").textContent="IndexError: Cannot choose from an empty sequence"; say("The list is empty. Type some items first."); return; }
+      const r = Array.from({length:n},()=>Math.floor(Math.random()*p.raw.length));
+      last = r[r.length-1]; refresh();
+      $("#vout").textContent = r.map(i=>p.raw[i]).join("\n");
+      const T = { str:"str (text)", int:"int (whole number)", float:"float (decimal)" }[p.type];
+      say(`random.choice picked ${p.raw[last]}. It is one item from the list, and its type is ${T}.`);
+    };
+    document.querySelectorAll('input[name="ck"]').forEach(rb => rb.onchange = () => { val("r1").value = PRESET[rb.value]; clearAll(); });
+    val("r1").onchange = clearAll;
+    val("rrun").onclick = () => pick(1); val("rrun10").onclick = () => pick(5);
+  }
+
+  if(kind==="rand01"){
+    let r = null;
+    const m = () => clampInt("r1",10,1,100);
+    refresh = () => {
+      const k = m();
+      $("#vcode").textContent = `import random\n\nr = random.random()\nprint(r)\nprint(r * ${k})\nprint(int(r * ${k}))`;
+      $("#vlines").innerHTML = `<h4>random.random(): the 0 to 1 ruler</h4><div class="nl">${floatLine(r,1,"r")}</div>` +
+        (k!==1 ? `<h4>Stretched: r * ${k}</h4><div class="nl">${floatLine(r===null?null:r*k,k,"r * "+k)}</div>` : "");
+    };
+    val("rrun").onclick = () => {
+      r = Math.random(); const k = m(); refresh();
+      $("#vout").textContent = `r = ${r.toFixed(4)}\nr * ${k} = ${(r*k).toFixed(4)}\nint(r * ${k}) = ${Math.floor(r*k)}`;
+      say(`r = ${r.toFixed(4)}. It is at least 0 and less than 1. Multiplying by ${k} stretches it to less than ${k}, and int() chops off the decimals.`);
+    };
+    val("r1").onchange = () => { refresh(); };
+    $("#rclear").onclick = () => { r=null; $("#vout").textContent=""; say("Press the button to try it."); refresh(); };
+  }
+
+  if(kind==="randloop"){
+    const get = () => { const n=clampInt("r1",10,1,15); let a=clampInt("r2",1,1,20), b=clampInt("r3",6,1,20); if(b<a) [a,b]=[b,a]; if(b-a>11) b=a+11; return {n,a,b}; };
+    refresh = () => {
+      const {n,a,b} = get();
+      $("#vcode").textContent = `import random\n\ntotal = 0\nfor i in range(${n}):\n    roll = random.randint(${a}, ${b})\n    total = total + roll\nprint(total)`;
+      $("#vlines").innerHTML = "";
+    };
+    val("rrun").onclick = () => {
+      const {n,a,b} = get(); let total = 0; const rows = [], counts = {};
+      for(let v=a;v<=b;v++) counts[v]=0;
+      for(let i=0;i<n;i++){ const roll=randInt(a,b); total+=roll; counts[roll]++; rows.push(`<tr><td>${i}</td><td>${roll}</td><td>${total}</td></tr>`); }
+      const max = Math.max(...Object.values(counts),1);
+      $("#vlines").innerHTML = `<h4>Tracing table</h4><div class="tw"><table><tr><th scope="col">i</th><th scope="col">roll</th><th scope="col">total so far</th></tr>${rows.join("")}</table></div>
+        <h4>How many times each number came up</h4>${Object.entries(counts).map(([v,c])=>`<div class="barrow"><span class="bl">${v}</span><span class="hbar" style="width:${Math.round(c/max*260)}px"></span> ${c}</div>`).join("")}`;
+      $("#vout").textContent = String(total);
+      say(`The loop ran ${n} times. total = ${total}. Run it again and the numbers change.`);
+    };
+    ["r1","r2","r3"].forEach(id => val(id).onchange = clearAll);
+  }
+  refresh();
+}
+
+$("#big").onchange=e=>document.body.classList.toggle("big", e.target.checked);
+$("#reset").onclick=()=>{ if(confirm("Clear all saved progress?")){ done={}; save(); for(const k in state) delete state[k]; render(); } };
+render();
+</script>
+</body>
+</html>
